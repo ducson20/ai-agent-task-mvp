@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Hệ thống giả lập Multi-Agent thực hành LAB Hackathon VNPT - Quản lý và thực thi nhiệm vụ Todo List tự động.">
+  <title>VNPT Multi-Agent Task Board | Hackathon LAB</title>
+  <link rel="stylesheet" href="index.css">
+  <link rel="stylesheet" href="https://maxst.icons8.com/vue-static/landings/line-awesome/line-awesome/1.3.0/css/line-awesome.min.css">
+</head>
+<body>
+  <div class="app-container">
+    
+    <!-- Top Header -->
+    <header>
+      <div class="logo">
+        <div class="logo-icon">
+          <i class="la la-users-cog"></i>
+        </div>
+        <div>
+          <span class="logo-text">VNPT AgentOrchestrator</span>
+          <span class="logo-tag">MULTI-AGENT LAB</span>
+        </div>
+      </div>
+      <div style="font-size: 13px; color: var(--text-secondary); display: flex; align-items: center; gap: 8px;">
+        <span style="width: 8px; height: 8px; border-radius: 50%; background-color: var(--accent-emerald); display: inline-block; box-shadow: 0 0 8px var(--accent-emerald);"></span>
+        <span>Hệ thống giả lập hoạt động cục bộ (task.md & design.md)</span>
+      </div>
+    </header>
+    
+    <!-- Main Area -->
+    <main>
+      
+      <!-- Left Panel: Controls and Flow Progress -->
+      <section class="glass-card control-panel">
+        <div>
+          <h2 class="panel-title">Khởi tạo Dự án mới</h2>
+          <p style="font-size: 12px; color: var(--text-secondary); margin-bottom: 16px;">
+            Nhập ý tưởng thô của bạn, các AI Agent sẽ tự động làm việc để sinh User Stories, phân rã công việc và thiết lập kịch bản kiểm thử.
+          </p>
+        </div>
+        
+        <div class="form-group">
+          <label class="form-label" for="project-idea-input">Ý tưởng dự án Hackathon:</label>
+          <textarea id="project-idea-input" placeholder="Ví dụ: Xây dựng ứng dụng Todo List nội bộ cho VNPT tích hợp đăng nhập VNPT ID SSO.">Xây dựng ứng dụng Todo List nội bộ cho VNPT tích hợp đăng nhập VNPT ID SSO.</textarea>
+        </div>
+        
+        <button class="btn-run" id="btn-trigger-agents">
+          <i class="la la-play-circle"></i> Kích hoạt Nhóm AI Agent
+        </button>
+        
+        <!-- Agent Progress Flow -->
+        <div class="agent-flow-container">
+          <span class="form-label" style="margin-bottom: 8px; display: block;">Quy trình phối hợp Agent:</span>
+          
+          <!-- PM Agent Step -->
+          <div class="agent-step" id="step-pm">
+            <div class="agent-avatar"><i class="la la-user-tie"></i></div>
+            <div class="agent-meta">
+              <span class="agent-name">AI PM Agent</span>
+              <span class="agent-status" id="status-pm">Chờ kích hoạt...</span>
+            </div>
+          </div>
+          
+          <!-- Developer Agent Step -->
+          <div class="agent-step" id="step-dev">
+            <div class="agent-avatar"><i class="la la-code"></i></div>
+            <div class="agent-meta">
+              <span class="agent-name">AI Developer Agent</span>
+              <span class="agent-status" id="status-dev">Chờ kích hoạt...</span>
+            </div>
+          </div>
+          
+          <!-- QA Agent Step -->
+          <div class="agent-step" id="step-qa">
+            <div class="agent-avatar"><i class="la la-user-shield"></i></div>
+            <div class="agent-meta">
+              <span class="agent-name">AI QA Agent</span>
+              <span class="agent-status" id="status-qa">Chờ kích hoạt...</span>
+            </div>
+          </div>
+        </div>
+      </section>
+      
+      <!-- Right Panel: Interactive Workspace -->
+      <section class="glass-card workspace-panel">
+        <div class="tabs-header">
+          <button class="tab-btn active" id="tab-kanban"><i class="la la-columns"></i> Bảng Kanban (task.md)</button>
+          <button class="tab-btn" id="tab-stories"><i class="la la-file-contract"></i> User Stories</button>
+          <button class="tab-btn" id="tab-tests"><i class="la la-bug"></i> Test Cases</button>
+          <button class="tab-btn" id="tab-logs"><i class="la la-terminal"></i> Nhật ký Agent Console</button>
+        </div>
+        
+        <div class="tab-content-container">
+          
+          <!-- Tab Content 1: Kanban Board -->
+          <div class="tab-content" id="content-kanban">
+            <div class="kanban-grid">
+              
+              <!-- Column 1: TO DO -->
+              <div class="kanban-column">
+                <div class="column-header">
+                  <span>Cần làm (To Do)</span>
+                  <span class="task-count" id="count-todo">0</span>
+                </div>
+                <div class="task-list" id="list-todo">
+                  <!-- Rendered via JS -->
+                </div>
+              </div>
+              
+              <!-- Column 2: IN PROGRESS -->
+              <div class="kanban-column">
+                <div class="column-header">
+                  <span>Đang làm (In Progress)</span>
+                  <span class="task-count" id="count-progress">0</span>
+                </div>
+                <div class="task-list" id="list-progress">
+                  <!-- Rendered via JS -->
+                </div>
+              </div>
+              
+              <!-- Column 3: DONE -->
+              <div class="kanban-column">
+                <div class="column-header">
+                  <span>Đã xong (Done)</span>
+                  <span class="task-count" id="count-done">0</span>
+                </div>
+                <div class="task-list" id="list-done">
+                  <!-- Rendered via JS -->
+                </div>
+              </div>
+              
+            </div>
+          </div>
+          
+          <!-- Tab Content 2: User Stories -->
+          <div class="tab-content hidden" id="content-stories">
+            <div class="story-list" id="stories-container">
+              <div style="text-align: center; padding: 40px; color: var(--text-secondary);">
+                <i class="la la-clipboard-list" style="font-size: 48px; color: var(--text-muted); margin-bottom: 12px;"></i>
+                <p>Chưa có User Stories được tạo. Hãy nhấn "Kích hoạt Nhóm AI Agent" ở bảng điều khiển bên trái.</p>
+              </div>
+            </div>
+          </div>
+          
+          <!-- Tab Content 3: Test Cases -->
+          <div class="tab-content hidden" id="content-tests">
+            <div class="test-list" id="tests-container">
+              <div style="text-align: center; padding: 40px; color: var(--text-secondary);">
+                <i class="la la-clipboard-check" style="font-size: 48px; color: var(--text-muted); margin-bottom: 12px;"></i>
+                <p>Chưa có Test Cases được tạo. Hãy nhấn "Kích hoạt Nhóm AI Agent" ở bảng điều khiển bên trái.</p>
+              </div>
+            </div>
+          </div>
+          
+          <!-- Tab Content 4: Terminal Logs -->
+          <div class="tab-content hidden" id="content-logs">
+            <div class="terminal-view" id="terminal-console">
+              <div class="terminal-line system">[Hệ thống] Trình giả lập Agent Console sẵn sàng. Đang chờ lệnh...</div>
+            </div>
+          </div>
+          
+        </div>
+      </section>
+      
+    </main>
+    
+    <!-- Notification Banner -->
+    <div class="notification-toast" id="toast-banner">
+      <i class="la la-check-circle"></i> <span id="toast-message">Đã cập nhật bảng công việc thành công!</span>
+    </div>
+    
+  </div>
+  
+  <script src="app.js"></script>
+</body>
+</html>
